@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thư Giáng Sinh gửi Vi</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #1b2b6b, #0b102f);
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+    }
+
+    /* Tuyết */
+    .snow {
+      position: fixed;
+      top: -10px;
+      width: 6px;
+      height: 6px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh); }
+    }
+
+    /* Ông già Noel */
+    .santa {
+      position: fixed;
+      bottom: 8vh;
+      left: -200px;
+      font-size: 42px;
+      animation: santaRun 15s linear infinite;
+    }
+
+    @keyframes santaRun {
+      to { transform: translateX(120vw); }
+    }
+
+    /* Mailbox */
+    .mailbox {
+      width: 90vw;
+      max-width: 320px;
+      height: 320px;
+      position: relative;
+    }
+
+    .box {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 190px;
+      background: #b71c1c;
+      border-radius: 14px;
+    }
+
+    .box::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      left: 5%;
+      width: 90%;
+      height: 70px;
+      background: #d32f2f;
+      border-radius: 14px 14px 0 0;
+    }
+
+    /* Envelope */
+    .envelope {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 230px;
+      height: 150px;
+      transition: transform 0.6s;
+    }
+
+    .envelope.pull {
+      transform: translate(-50%, -140px);
+    }
+
+    .back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: #d32f2f;
+      border-radius: 6px;
+    }
+
+    .flap {
+      position: absolute;
+      inset: 0;
+      background: #2e7d32;
+      clip-path: polygon(0 0, 100% 0, 50% 55%);
+      transform-origin: top;
+      transition: transform 0.6s;
+      z-index: 3;
+    }
+
+    /* Letter */
+    .letter {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      width: calc(100% - 12px);
+      max-height: 0;
+      overflow: hidden;
+      background: #fff8dc;
+      border-radius: 6px;
+      padding: 0 12px;
+      box-sizing: border-box;
+      transition: max-height 0.8s ease, padding 0.5s ease;
+      z-index: 2;
+      color: #2e7d32;
+      font-size: 14px;
+    }
+
+    .letter h3 {
+      margin: 0 0 8px;
+      color: #c62828;
+    }
+
+    .open .flap {
+      transform: rotateX(180deg);
+      opacity: 0;
+    }
+
+    .open .letter {
+      max-height: 260px;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    /* Buttons */
+    .controls {
+      position: absolute;
+      bottom: -70px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    button {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 22px;
+      background: #c62828;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* Hearts */
+    .heart {
+      position: fixed;
+      font-size: 18px;
+      color: red;
+      animation: floatUp 3s linear forwards;
+    }
+
+    @keyframes floatUp {
+      to {
+        transform: translateY(-120vh);
+        opacity: 0;
+      }
+    }
+
+    /* Info nhạc */
+    .music-info {
+      position: fixed;
+      bottom: 10px;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- 🎵 NHẠC NỀN -->
+<audio autoplay loop muted id="music">
+  <source src="guiem.mp3" type="audio/mpeg">
+</audio>
+
+<div class="music-info">🎵 Nhạc đang chạy (chạm màn hình để bật tiếng)</div>
+
+<div class="santa">🎅🦌🦌🛷</div>
+
+<div class="mailbox">
+  <div class="envelope" id="env">
+    <div class="back"></div>
+    <div class="flap"></div>
+    <div class="letter">
+      <h3>Gửi Vi 💌</h3>
+      <p>
+        Giáng Sinh lại về, mang theo cái lạnh dễ thương của mùa đông…<br><br>
+        Mong Vi luôn ấm áp, bình yên và mỉm cười thật nhiều.
+        Chúc Vi một mùa Noel an lành và ngọt ngào. 🎄✨
+      </p>
+    </div>
+  </div>
+
+  <div class="box"></div>
+
+  <div class="controls">
+    <button onclick="openLetter()">Mở</button>
+    <button onclick="closeLetter()">Đóng</button>
+  </div>
+</div>
+
+<script>
+  const env = document.getElementById('env');
+  const music = document.getElementById('music');
+
+  function openLetter() {
+    if (env.classList.contains('open')) return;
+    env.classList.add('pull');
+    setTimeout(() => env.classList.add('open'), 600);
+    spawnHearts();
+  }
+
+  function closeLetter() {
+    env.classList.remove('open');
+    setTimeout(() => env.classList.remove('pull'), 400);
+  }
+
+  // Tuyết
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('div');
+    s.className = 'snow';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.animationDuration = 5 + Math.random() * 5 + 's';
+    document.body.appendChild(s);
+  }
+
+  // Tim bay
+  function spawnHearts() {
+    for (let i = 0; i < 6; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.innerHTML = '❤';
+      h.style.left = 40 + Math.random() * 20 + 'vw';
+      h.style.bottom = '30vh';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 3000);
+    }
+  }
+
+  // Bật nhạc khi người dùng chạm (bắt buộc trên Chrome)
+  document.body.addEventListener('click', () => {
+    music.muted = false;
+    music.play();
+  }, { once: true });
+</script>
+
+</body>
+</html>
